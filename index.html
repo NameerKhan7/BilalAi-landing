@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilal: tell your PC what to do, out loud</title>
+<meta name="description" content="Bilal is a voice assistant for Windows that opens apps, answers questions, drafts messages and runs multi-step tasks. It checks with you before it sends or deletes anything. Join the early access waitlist.">
+<meta property="og:title" content="Bilal: tell your PC what to do, out loud">
+<meta property="og:description" content="A voice assistant for Windows that does the lazy stuff for you. Join the early access waitlist.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%99%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF1F6;--ink:#10151F;--muted:#4A5468;--line:#C9D0DD;--accent:#2B3FE0;--accent-ink:#fff;--signal:#8A5200;--signal-bg:#FBEBC8;--panel:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0E121B;--ink:#E8ECF4;--muted:#9AA5BC;--line:#26304A;--accent:#8E9BFF;--accent-ink:#0E121B;--signal:#F2B552;--signal-bg:#2A2214;--panel:#151B29;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.mark{font:700 1.35rem 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em}
+header span{color:var(--muted);font-size:.95rem}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start;padding:40px 0 72px}
+h1{font-size:clamp(2.5rem,6vw,4.4rem);font-weight:700}
+.lede{color:var(--muted);font-size:1.15rem;max-width:34em;margin:20px 0 28px}
+form{display:grid;gap:14px;max-width:460px}
+label{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+label small{font-weight:400;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+button{font:600 1.05rem 'Instrument Sans',system-ui,sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:14px 22px;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button[disabled]{opacity:.65;cursor:wait}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#msg{min-height:1.5em;margin:0;font-weight:600}
+#msg.ok{color:var(--accent)}
+#msg.err{color:#C0342B}
+@media (prefers-color-scheme:dark){#msg.err{color:#FF8A80}}
+.fine{color:var(--muted);font-size:.9rem;margin:0}
+.talk{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:22px}
+.talk h2{font-size:1.15rem;margin-bottom:14px}
+.row{opacity:0;animation:show .45s ease forwards;animation-delay:calc(var(--i)*.9s + .4s);margin:0 0 16px}
+.you{font-weight:600;font-size:1.05rem;margin:0}
+.bilal{margin:4px 0 0;padding-left:14px;border-left:3px solid var(--accent);color:var(--muted)}
+.chip{display:inline-block;background:var(--signal-bg);color:var(--signal);font-weight:600;font-size:.9rem;border-radius:999px;padding:2px 12px}
+@keyframes show{to{opacity:1}}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;border-top:1.5px solid var(--line);padding:48px 0}
+.cols h2{font-size:1.4rem;margin-bottom:10px}
+.cols p{margin:0;color:var(--muted)}
+.how{border-top:1.5px solid var(--line);padding:48px 0;display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
+.how h2{font-size:2rem}
+ol{margin:0;padding-left:1.2em;display:grid;gap:14px}
+ol li::marker{font-weight:700;color:var(--accent)}
+.status{border-top:1.5px solid var(--line);padding:40px 0 56px;max-width:46em}
+.status h2{font-size:1.4rem;margin-bottom:10px}
+.status p{color:var(--muted);margin:0 0 14px}
+footer{border-top:1.5px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.9rem}
+@media (max-width:860px){.hero,.how{grid-template-columns:1fr;gap:36px}.cols{grid-template-columns:1fr;gap:28px}}
+@media (prefers-reduced-motion:reduce){.row{opacity:1;animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="mark">Bilal</div><span>Early access, for Windows</span></div>
+<main>
+<section class="hero">
+<div>
+<h1>Tell your PC what to do, out loud.</h1>
+<p class="lede">Bilal is a voice assistant for Windows that opens apps, answers questions, drafts messages and runs multi-step tasks while you keep working. It checks with you before it sends or deletes anything.</p>
+<form id="wl" novalidate>
+<label>Email<input type="email" name="email" autocomplete="email" required placeholder="you@company.com"></label>
+<label>What best describes you?
+<select name="role"><option value="founder">Founder</option><option value="agency">Agency owner</option><option value="freelancer">Freelancer</option><option value="student">Student</option><option value="other">Something else</option></select></label>
+<label>What would you hand to Bilal first? <small>Optional, but early invites go to people who answer.</small>
+<textarea name="wants" maxlength="500" placeholder="Example: reply to client emails, set up my workspace, find hooks for reels"></textarea></label>
+<div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<button type="submit" id="btn">Join the waitlist</button>
+<p id="msg" role="status" aria-live="polite"></p>
+<p class="fine">One email when your invite is ready. No spam.</p>
+</form>
+</div>
+<aside class="talk" aria-label="Examples of what you will be able to say">
+<h2>What you’ll say, and what Bilal does</h2>
+<div class="row" style="--i:0"><p class="you">“What’s 520 mod 2?”</p><p class="bilal">0</p></div>
+<div class="row" style="--i:1"><p class="you">“Open YouTube and play lo-fi beats.”</p><p class="bilal">Playing.</p></div>
+<div class="row" style="--i:2"><p class="you">“Add a meeting with Ali tomorrow at 4.”</p><p class="bilal"><span class="chip">Waiting for your OK</span></p></div>
+<div class="row" style="--i:3"><p class="you">“Ask my AI chat for five image prompts, then paste them into my image tool.”</p><p class="bilal">Prompts ready. Paste them in?</p></div>
+<div class="row" style="--i:4"><p class="you">“Tell me when the images are done.”</p><p class="bilal">Will do. Keep working.</p></div>
+</aside>
+</section>
+
+<section class="cols">
+<div><h2>Answers right away</h2><p>Quick questions, math and lookups come back in a second, without opening anything.</p></div>
+<div><h2>Does the boring work</h2><p>Opens apps and sites, types into text boxes, handles files and runs tasks in the background while you carry on.</p></div>
+<div><h2>Asks before it commits</h2><p>Anything that sends, deletes or changes something waits for your OK. You can stop it at any time.</p></div>
+</section>
+
+<section class="how">
+<h2>How it works</h2>
+<ol>
+<li>Hold your hotkey and say what you want.</li>
+<li>Bilal works on it in the background. Type exact details, like an email address, into a separate box so nothing gets misheard.</li>
+<li>Approve the important steps. Bilal tells you when it’s done and asks what’s next.</li>
+</ol>
+</section>
+
+<section class="status">
+<h2>Where Bilal is today</h2>
+<p>Bilal is being built in the open. Some of this works now, some is still in progress, and the people on this list decide what gets finished first.</p>
+<p><a href="#wl">Join the waitlist</a></p>
+</section>
+</main>
+<footer>Bilal is an independent project. Your email is used only to contact you about early access.</footer>
+</div>
+<script>
+(function(){
+var f=document.getElementById('wl'),b=document.getElementById('btn'),m=document.getElementById('msg');
+function say(t,c){m.textContent=t;m.className=c||''}
+f.addEventListener('submit',function(e){
+e.preventDefault();
+var d=Object.fromEntries(new FormData(f).entries());
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((d.email||'').trim())){say('Enter a valid email address.','err');return}
+b.disabled=true;b.textContent='Joining...';say('');
+fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+.then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+.then(function(x){
+if(x.ok){say('You’re on the waitlist.','ok');f.reset();b.textContent='Joined'}
+else{say(x.j.error||'Something went wrong. Try again.','err');b.disabled=false;b.textContent='Join the waitlist'}
+})
+.catch(function(){say('Could not reach the server. Check your connection and try again.','err');b.disabled=false;b.textContent='Join the waitlist'});
+});
+})();
+</script>
+</body>
+</html>
