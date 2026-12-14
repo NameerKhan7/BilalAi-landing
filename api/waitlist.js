@@ -28,23 +28,29 @@ export default {
       return json({ error: "Enter a valid email address." }, 400);
     }
 
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_KEY;
+    const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    const key = (process.env.SUPABASE_SERVICE_KEY || "").trim();
     if (!url || !key) return json({ error: "The waitlist is not configured yet." }, 500);
+
+    const headers = {
+      apikey: key,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    };
+    // New sb_secret_ keys are not JWTs and must go in the apikey header only.
+    // Legacy service_role keys are JWTs and also go in Authorization.
+    if (!key.startsWith("sb_")) headers.Authorization = `Bearer ${key}`;
 
     const res = await fetch(`${url}/rest/v1/waitlist`, {
       method: "POST",
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
+      headers,
       body: JSON.stringify({ email, role, wants: wants || null }),
     });
 
     // 409 means the email is already on the list (unique constraint). Treat as success.
     if (res.ok || res.status === 409) return json({ ok: true });
+
+    console.error("Supabase insert failed:", res.status, await res.text());
     return json({ error: "Could not save your signup. Try again in a minute." }, 502);
   },
 };
